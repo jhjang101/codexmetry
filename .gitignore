@@ -53,3 +53,4 @@ Thumbs.db
 # --- Documentation ---
 dist/   # Ignore local build output
 .cache/
+*.diff

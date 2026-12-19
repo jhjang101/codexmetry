@@ -20,6 +20,14 @@
         <div class="bg-white p-8 rounded-xl shadow-xl border border-slate-200">
             <h2 class="text-xl font-semibold text-slate-800 mb-6">Sign In</h2>
 
+            {% if demo_mode %}
+            <!-- Demo Sandbox Notice -->
+            <div class="mb-4 p-3 rounded-lg text-xs font-medium flex items-start gap-2 bg-amber-50 text-amber-700 border border-amber-200">
+                <i class="fa-solid fa-circle-info mt-0.5"></i>
+                <span>Public Sandbox Mode: Sample credentials are prefilled. Data resets automatically every hour.</span>
+            </div>
+            {% endif %}
+
             <!-- Flash Messages (Specifically for Auth Errors) -->
             {% with messages = get_flashed_messages(with_categories=true) %}
               {% if messages %}
@@ -41,7 +49,8 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Username</label>
                     <input type="text" name="username" required autofocus
                            class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-                           placeholder="username">
+                           placeholder="username"
+                           value="{{ 'demoadmin' if demo_mode else '' }}">
                 </div>
 
                 <div class="mb-6">
@@ -49,7 +58,8 @@
                     <div class="relative">
                         <input type="password" name="password" id="password-input" required
                             class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all pr-10"
-                            placeholder="••••••••">
+                            placeholder="••••••••"
+                            value="{{ 'codexmetry' if demo_mode else '' }}">
                         
                         <!-- Toggle Button -->
                         <button type="button" 

@@ -60,6 +60,9 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['BACKUP_FOLDER'] = BACKUP_FOLDER 
     app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+    app.config['DEMO_MODE'] = os.getenv('DEMO_MODE', 'false').lower() == 'true'
+
+    print(os.getenv('DEMO_MODE', 'false').lower() == 'true')
 
     # 4. Logger (Rotating File)
     # maxBytes=5MB, backupCount=10 (Keeps 50MB of historical logs total)
@@ -256,9 +259,11 @@ def create_app():
     @app.context_processor
     def inject_global_vars():
         """Injects shared variables into every Jinja template."""
+        demo_mode = app.config['DEMO_MODE']
         metadata = g.metadata
         now = datetime.now(ZoneInfo(g.office_tz))
         return dict(
+            demo_mode=demo_mode,
             metadata=metadata, 
             now=now,
             app_version=__version__,)

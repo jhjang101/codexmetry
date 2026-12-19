@@ -28,6 +28,7 @@ app/backups/*
 *.log
 Thumbs.db
 .DS_Store
+*.diff
 
 # --- Documentation ---
 documentation/
