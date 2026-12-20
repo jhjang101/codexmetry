@@ -8,6 +8,7 @@ from .audit_service import AuditLogService
 from ..extensions import db
 from ..utils.money import parse_to_cents
 from sqlalchemy import select, or_
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # --- SHARED REACTIVATION LOGIC ---
 def _upsert_lookup(cls, **kwargs):
@@ -218,11 +219,18 @@ class MetadataService(BaseService):
         except (ValueError, TypeError):
             raise ValueError("Document padding must be a valid number.")
 
-        # 4. Map and sanitize new fields
+        # 4. Timezone Validation Guard
+        tz_name = data.get('timezone', 'America/Chicago').strip() or 'America/Chicago'
+        try:
+            ZoneInfo(tz_name)
+        except (ZoneInfoNotFoundError, KeyError, ValueError):
+            raise ValueError(f"Invalid timezone '{tz_name}'. Use a valid IANA name (e.g., America/Chicago).")
+
+        # 5. Map and sanitize new fields
         clean = {
             'company_name': company_name,
             'address': data.get('address', '').strip(),
-            'timezone': data.get('timezone', 'America/Chicago').strip(),
+            'timezone': tz_name,
             'invoice_threshold': threshold, # from your existing logic
             'doc_padding': padding,         # from your existing logic
             
@@ -251,7 +259,7 @@ class MetadataService(BaseService):
             'show_quote_signature': True if data.get('show_quote_signature') else False
         }
         
-        # 5. Handle Optional Logo (only update if provided)
+        # 6. Handle Optional Logo (only update if provided)
         logo = data.get('company_logo')
         if logo:
             clean['company_logo'] = logo
