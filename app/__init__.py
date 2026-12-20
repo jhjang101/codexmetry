@@ -61,6 +61,7 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['BACKUP_FOLDER'] = BACKUP_FOLDER 
     app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+    app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024 # 16MB max upload payload
     app.config['DEMO_MODE'] = demo=='true'
 
     # 4. Logger (Rotating File)
@@ -219,6 +220,22 @@ def create_app():
         return dt.astimezone(ZoneInfo(tz_name))
 
     # 5. Error Handling
+    @app.errorhandler(413) # Global upload limit
+    def handle_request_entity_too_large(error):
+        db.session.rollback()
+        message = "Upload rejected: Total payload exceeds the 16MB limit."
+
+        if request.headers.get('HX-Request'):
+            resp = make_response(
+                render_template('partials/error_notification.html', message=message, category='value'),
+                200
+            )
+            resp.headers['HX-Reswap'] = 'none'
+            return resp
+
+        flash(message, "error")
+        return redirect(request.referrer or url_for('dashboard.index'))
+    
     @app.errorhandler(SQLAlchemyError)
     def handle_db_error(error):
         # 1. Atomic Safeguard
@@ -259,8 +276,9 @@ def create_app():
     def inject_global_vars():
         """Injects shared variables into every Jinja template."""
         demo_mode = app.config['DEMO_MODE']
-        metadata = g.metadata
-        now = datetime.now(ZoneInfo(g.office_tz))
+        metadata = getattr(g, 'metadata', None)
+        office_tz = getattr(g, 'office_tz', 'America/Chicago')
+        now = datetime.now(ZoneInfo(office_tz))
         return dict(
             demo_mode=demo_mode,
             metadata=metadata, 

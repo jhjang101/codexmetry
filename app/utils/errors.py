@@ -1,6 +1,7 @@
 import logging
 from flask import render_template, make_response
 from sqlalchemy.exc import SQLAlchemyError
+from werkzeug.exceptions import RequestEntityTooLarge
 from ..extensions import db
 
 def humanize_error(e):
@@ -8,10 +9,15 @@ def humanize_error(e):
     raw_msg = str(e)
     if isinstance(e, ValueError):
         category = 'value'
+    elif isinstance(e, RequestEntityTooLarge):
+        category = 'payload'
     elif isinstance(e, SQLAlchemyError):
         category = 'db'
     else:
         category = 'system'
+
+    if category == 'payload':
+        return "Upload rejected: Total payload exceeds the 16MB limit.", 'value'
 
     # 1. If the message is concise (under 100 chars), return it directly.
      # Custom ValueErrors usually fall here
