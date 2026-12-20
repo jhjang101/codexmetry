@@ -150,7 +150,11 @@ class MaintenanceService:
     @classmethod
     def delete_backup(cls, filename):
         """Safely removes a backup file."""
-        target = os.path.join(cls.get_backup_dir(), filename)
+        safe_name = os.path.basename(filename)
+        if not safe_name or safe_name != filename or not (safe_name.endswith('.sql') or safe_name.endswith('.zip')):
+            return False
+
+        target = os.path.join(cls.get_backup_dir(), safe_name)
         if os.path.exists(target) and os.path.isfile(target):
             os.remove(target)
             return True
