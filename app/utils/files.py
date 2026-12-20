@@ -5,6 +5,26 @@ from werkzeug.utils import secure_filename
 from flask import current_app
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'zip', 'csv'}
+DEMO_UPLOAD_LIMIT_BYTES = 50 * 1024 * 1024 # 50MB
+
+def enforce_demo_storage_quota(incoming_bytes: int = 0):
+    """Blocks new file writes when DEMO_MODE is active and uploads/ reaches 50MB."""
+    if not current_app.config.get('DEMO_MODE'):
+        return
+
+    upload_root = current_app.config.get('UPLOAD_FOLDER')
+    if not upload_root or not os.path.exists(upload_root):
+        return
+
+    total_size = 0
+    for dirpath, _, filenames in os.walk(upload_root):
+        for f in filenames:
+            fp = os.path.join(dirpath, f)
+            if os.path.isfile(fp):
+                total_size += os.path.getsize(fp)
+
+    if total_size + incoming_bytes > DEMO_UPLOAD_LIMIT_BYTES:
+        raise ValueError("Demo storage limit (50MB) reached. Sandbox resets automatically every hour.")
 
 def allowed_file(filename: str) -> bool:
     return '.' in filename and \
@@ -20,6 +40,12 @@ def save_file(file, subfolder: str) -> str | None:
 
     if not allowed_file(file.filename):
         return None
+
+    # count upload file size
+    file.stream.seek(0, os.SEEK_END)
+    file_size = file.stream.tell()
+    file.stream.seek(0)
+    enforce_demo_storage_quota(file_size)
 
     # 1. Generate unique identifiers
     timestamp = datetime.now().strftime('%Y%m%d%H%M%S')

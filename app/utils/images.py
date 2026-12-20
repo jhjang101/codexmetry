@@ -2,6 +2,7 @@ import os
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask import current_app, request
+from .files import enforce_demo_storage_quota
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'svg'}
 
@@ -18,6 +19,12 @@ def save_image(file, subfolder: str, old_filename: str | None = None) -> str | N
 
     if not allowed_file(file.filename):
         return None
+
+    # count upload image size
+    file.stream.seek(0, os.SEEK_END)
+    file_size = file.stream.tell()
+    file.stream.seek(0)
+    enforce_demo_storage_quota(file_size)
     
     # 1. Generate unique filename
     timestamp = datetime.now().strftime('%Y%m%d%H%M%S')

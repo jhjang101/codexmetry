@@ -2,6 +2,7 @@ import os
 import logging
 from flask import current_app, render_template
 from weasyprint import HTML, CSS
+from .files import enforce_demo_storage_quota
 
 # --- NOISE REDUCTION ---
 # WeasyPrint is very chatty with Tailwind CSS variables. 
@@ -13,6 +14,7 @@ def save_pdf_from_html(template_path: str, context: dict, filename: str, subfold
     Brain: Converts HTML to a PDF file on disk.
     Uses direct CSS injection by manually pointing to tailwind.css on disk.
     """
+    enforce_demo_storage_quota()
     app_path = current_app.root_path
     
     # 1. Inject Environment Flags into the data package
