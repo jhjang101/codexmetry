@@ -32,6 +32,7 @@ def create_app():
     db_name = os.getenv('DB_NAME')
     db_host = os.getenv('DB_HOST')
     db_port = os.getenv('DB_PORT', '5432')
+    demo = os.getenv('DEMO_MODE', 'false').lower()
 
     if not all([db_user, db_pass, db_name, db_host]):
         raise RuntimeError(
@@ -60,9 +61,7 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['BACKUP_FOLDER'] = BACKUP_FOLDER 
     app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-    app.config['DEMO_MODE'] = os.getenv('DEMO_MODE', 'false').lower() == 'true'
-
-    print(os.getenv('DEMO_MODE', 'false').lower() == 'true')
+    app.config['DEMO_MODE'] = demo=='true'
 
     # 4. Logger (Rotating File)
     # maxBytes=5MB, backupCount=10 (Keeps 50MB of historical logs total)

@@ -28,20 +28,27 @@
                 {% endif %}
             </td>
             <td class="px-6 py-3 text-right">
-                <div class="flex justify-end gap-4">
-                    <!-- Download (Standard GET) -->
-                    <a href="{{ url_for('maintenance.download_backup', filename=backup.filename) }}" 
-                       class="text-gray-400 hover:text-blue-600 transition-colors" title="Download">
-                        <i class="fa-solid fa-download"></i>
-                    </a>
-                    <!-- Delete (HTMX) -->
-                    <button hx-post="{{ url_for('maintenance.delete_backup', filename=backup.filename) }}"
-                            hx-confirm="Delete this database snapshot? This cannot be undone."
-                            hx-target="#backup-table-container"
-                            class="text-gray-300 hover:text-red-500 transition-colors" title="Delete">
-                        <i class="fa-solid fa-trash-can text-[10px]"></i>
-                    </button>
-                </div>
+                {% if demo_mode %}
+                    <div class="flex justify-end gap-4">
+                        <i class="fa-solid fa-download text-gray-300 hover:text-red-500 transition-colors" title="Disabled in Demo Mode"></i>
+                        <i class="fa-solid fa-trash-can text-[10px] text-gray-300 hover:text-red-500 transition-colors" title="Disabled in Demo Mode"></i>
+                    </div>
+                {% else %}
+                    <div class="flex justify-end gap-4">
+                        <!-- Download (Standard GET) -->
+                        <a href="{{ url_for('maintenance.download_backup', filename=backup.filename) }}" 
+                        class="text-gray-400 hover:text-blue-600 transition-colors" title="Download">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                        <!-- Delete (HTMX) -->
+                        <button hx-post="{{ url_for('maintenance.delete_backup', filename=backup.filename) }}"
+                                hx-confirm="Delete this database snapshot? This cannot be undone."
+                                hx-target="#backup-table-container"
+                                class="text-gray-300 hover:text-red-500 transition-colors" title="Delete">
+                            <i class="fa-solid fa-trash-can text-[10px]"></i>
+                        </button>
+                    </div>
+                {% endif %}
             </td>
         </tr>
         {% else %}

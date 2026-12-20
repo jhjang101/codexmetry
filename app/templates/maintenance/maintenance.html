@@ -5,6 +5,13 @@
 {% block content %}
 <div class="max-w-5xl mx-auto px-4 pb-12">
 
+    {% if demo_mode %}
+        <div class="mb-4 p-3 rounded-lg text-xs font-medium flex items-center gap-2 bg-amber-50 text-amber-700 border border-amber-200">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Public Sandbox Mode: System lock, database optimization, and backup operations are disabled. CSV exports remain active.</span>
+        </div>
+    {% endif %}
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         <!-- CARD 0: SYSTEM LOCK (High Stakes) -->
@@ -31,11 +38,13 @@
                 <form action="{{ url_for('maintenance.toggle_lock') }}" method="POST">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" 
+                            {% if demo_mode %}disabled{% endif %}
                             class="px-6 py-2.5 rounded-lg text-xs font-black uppercase tracking-widest transition-all shadow-md active:scale-95
                             {{ 'bg-green-600 hover:bg-green-700 text-white' if metadata.is_maintenance_mode else 'bg-red-600 hover:bg-red-700 text-white' }}">
                         {{ 'Release System Lock' if metadata.is_maintenance_mode else 'Activate Maintenance Mode' }}
                     </button>
                 </form>
+                
             </div>
         </section>
         
@@ -54,7 +63,9 @@
                       method="POST" 
                       onsubmit="return confirm('OPTIMIZATION WARNING:\n\nThis will perform a VACUUM ANALYZE. While the system remains active, this operation is best performed during low-activity periods.\n\nProceed with Optimization?')">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg text-xs uppercase tracking-widest shadow-md transition-all active:scale-[0.98]">
+                    <button type="submit" 
+                            {% if demo_mode %}disabled{% endif %}
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg text-xs uppercase tracking-widest shadow-md transition-all active:scale-[0.98]">
                         Run Database Optimization
                     </button>
                 </form>
@@ -100,7 +111,8 @@
                 
                 <div class="flex gap-2">
                     <!-- DB Only -->
-                    <button hx-post="{{ url_for('maintenance.create_backup') }}"
+                    <button {% if demo_mode %}disabled{% endif %}
+                            hx-post="{{ url_for('maintenance.create_backup') }}"
                             hx-target="#backup-table-container"
                             hx-indicator="#backup-indicator"
                             class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest shadow-sm transition-all">
@@ -108,7 +120,8 @@
                     </button>
 
                     <!-- Full Archive -->
-                    <button hx-post="{{ url_for('maintenance.create_full_backup') }}"
+                    <button {% if demo_mode %}disabled{% endif %}
+                            hx-post="{{ url_for('maintenance.create_full_backup') }}"
                             hx-target="#backup-table-container"
                             hx-indicator="#backup-indicator"
                             class="bg-green-600 hover:bg-green-700 text-white px-4 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest shadow-sm transition-all">

@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, make_response, Response, send_from_directory
+from flask import Blueprint, render_template, request, redirect, url_for, flash, make_response, Response, send_from_directory, current_app
 from flask_login import login_required
 from ..services.maintenance_service import MaintenanceService
 from ..utils.auth import role_required
@@ -12,7 +12,21 @@ bp = Blueprint('maintenance', __name__)
 @login_required
 @role_required(['admin']) # Fortress Guard: Strictly Admin only
 def before_request():
-    pass
+    if current_app.config.get('DEMO_MODE'):
+        if request.endpoint in ['maintenance.index', 'maintenance.export_data']:
+            return
+
+        message = "Demo Mode: Maintenance actions are disabled in the public sandbox."
+        if request.headers.get('HX-Request'):
+            response = make_response(
+                render_template('partials/error_notification.html', message=message, category='value'),
+                200
+            )
+            response.headers['HX-Reswap'] = 'none'
+            return response
+
+        flash(message, "warning")
+        return redirect(url_for('maintenance.index'))
 
 @bp.route('/')
 def index():
