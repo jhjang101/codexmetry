@@ -15,7 +15,11 @@ flask db upgrade
 echo "Seeding system records..."
 flask seed-db
 
-# 4. Start Gunicorn (Production Server)
+# 4. Seed Demo Data (No-op unless DEMO_MODE=true and DB is empty)
+echo "Checking demo seed..."
+python /app/seed_demo.py
+
+# 5. Start Gunicorn (Production Server)
 # Use the config file to manage the logging and IP logic
 echo "Launching Gunicorn production server..."
 exec gunicorn -c /app/docker/gunicorn.conf.py run:app
